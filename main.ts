@@ -15,7 +15,7 @@
  * OUTPUT_DIR to point it somewhere else for a local test run.
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The gate's hard cap: the entry must be between 1 and 700 characters.
@@ -101,6 +101,15 @@ function main(): void {
 
   mkdirSync(OUTPUT_DIR, { recursive: true });
   writeFileSync(OUTPUT_FILE, letter, "utf8");
+
+  // Read the file back and confirm the grader will see exactly the
+  // letter that passed validation — a write that silently lands
+  // somewhere else is worse than a crash, because the crash at least
+  // shows up in the grading log.
+  const written = readFileSync(OUTPUT_FILE, "utf8");
+  if (written !== letter) {
+    throw new Error("entry.txt does not match the validated letter");
+  }
 
   const bytes = Buffer.byteLength(letter, "utf8");
   console.log(
